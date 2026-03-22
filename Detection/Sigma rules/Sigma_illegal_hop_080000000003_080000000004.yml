@@ -1,0 +1,27 @@
+title: Invalid Network Path Detected in Zeek Telemetry
+id: 98c7ef42-4d63-4a10-8fd0-7eaa78b5c2e1
+description: Detects when the path followed in Zeek telemetry does not match the expected node paths
+logsource:
+  product: zeek
+  service: telemetry
+detection:
+  selection_src_mac:
+      from: 080000000003
+  expected_dst_mac: 
+      current: 080000000004
+  selection_src_mac_2:
+      current: 080000000003
+  expected_dst_mac_2:
+      to: 080000000004
+  condition: (selection_src_mac and not expected_dst_mac) or (selection_src_mac_2 and not expected_dst_mac_2) or (expected_dst_mac and not selection_src_mac) or (expected_dst_mac_2 and not selection_src_mac_2) 
+fields:
+  - from
+  - current
+  - to
+  - ts
+  - uid
+  - orig_h
+  - resp_h
+falsepositives: []
+level: high
+

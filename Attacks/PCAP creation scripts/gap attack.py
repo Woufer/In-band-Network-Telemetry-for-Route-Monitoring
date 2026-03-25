@@ -1,9 +1,12 @@
 import scapy.all as scapy
+from pathlib import Path
 
-# Step 1: Load the pcap and convert to mutable list
-packets = list(scapy.rdpcap("XXXX/1flow_all.pcap"))
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
-# Step 2: Parse all packets and modify those which contain mac addres 080000000002 
+# Load the benign pcap and convert to mutable list
+packets = list(scapy.rdpcap(str(PROJECT_ROOT/"Benign data/1flow_all.pcap")))
+
+# Parse all packets and modify those which contain mac addres 080000000004 
 for i, pkt in enumerate(packets):
     if scapy.TCP in pkt and pkt[scapy.TCP].options:
         try:
@@ -11,29 +14,29 @@ for i, pkt in enumerate(packets):
 
             for opt in pkt[scapy.TCP].options:
 
-                # modify data from node 3 to say it forwards to 5
+                # Modify data from node 3 to say it forwards to 5
                 if isinstance(opt, tuple) and opt[0] == 114 and opt[1] == bytes.fromhex("00030800000000020800000000030800000000040000"):
-                    # Replace Unknown Option (Kind=114) with new payload
+                    # Replace telemetry data (option kind=114) with new payload
                     new_options.append((114, bytes.fromhex("00030800000000020800000000030800000000050000")))
 
-                # remove the data from node 4 and add the data from node 5 but altered
+                # Remove the data from node 4 and add the data from node 5 but altered
                 elif isinstance(opt, tuple) and opt[0] == 114 and opt[1] == bytes.fromhex("00040800000000030800000000040800000000050000"):
-                    # Replace Unknown Option (Kind=114) with new payload
+                    # Replace telemetry data (option kind=114) with new payload
                     new_options.append((114, bytes.fromhex("00050800000000030800000000050800000000060000")))
 
-                # remove the original data from node 5 and add the data from node 6
+                # Remove the original data from node 5 and add the data from node 6
                 elif isinstance(opt, tuple) and opt[0] == 114 and opt[1] == bytes.fromhex("00050800000000040800000000050800000000060000"):
-                    # Replace Unknown Option (Kind=114) with new payload
+                    # Replace telemetry data (option kind=114) with new payload
                     new_options.append((114, bytes.fromhex("00060800000000050800000000060800000002000000")))
 
-                # remove the original data from node 6
+                # Remove the original data from node 6
                 elif isinstance(opt, tuple) and opt[0] == 114 and opt[1] == bytes.fromhex("00060800000000050800000000060800000002000000"):
                     pass
 
                 else:
                     new_options.append(opt)
 
-            # store the original timestamp
+            # Store the original timestamp
             orig_time = pkt.time
 
             # Rebuild the TCP layer from fields, which resets dataofs correctly
@@ -45,11 +48,13 @@ for i, pkt in enumerate(packets):
                 flags=pkt[scapy.TCP].flags,
                 options=new_options
             )
-            tcp.payload = pkt[scapy.TCP].payload  # Keep original payload
+            # Keep original payload
+            tcp.payload = pkt[scapy.TCP].payload  
 
             # Re-assign rebuilt TCP into the packet
             pkt[scapy.IP].remove_payload()
             pkt[scapy.IP] /= tcp
+
             # Clear existing checksums and lengths to force recalculation
             del pkt[scapy.IP].len
             del pkt[scapy.IP].chksum
@@ -67,6 +72,6 @@ for i, pkt in enumerate(packets):
             error_counter += 1 
             continue
 
-# Step 4: Save the modified PCAP
-scapy.wrpcap("XXXX/gap_attack.pcap", packets)
+# Save the modified PCAP
+scapy.wrpcap(str(PROJECT_ROOT/"Attacks/PCAP output/gap_attack.pcap"), packets)
 print("✅ PCAP modified and saved as 'gap_attack.pcap'")

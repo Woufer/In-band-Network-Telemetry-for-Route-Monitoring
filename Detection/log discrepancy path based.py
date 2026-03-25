@@ -1,7 +1,10 @@
 import json
+from pathlib import Path
 
-file_path_all_paths = "XXXX\Attacks\Logs/gap attack output\int_paths.log"
-file_path_sw3_paths = "XXXX\Benign data/1flow_sw3/int_paths.log"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+file_path_all_paths = PROJECT_ROOT/"Attacks/Logs/gap attack output/int_paths.log"
+file_path_sw3_paths = PROJECT_ROOT/"Benign data/1flow_sw3/int_paths.log"
 
 def main():
     discrepancy_found = False
@@ -11,9 +14,11 @@ def main():
             if not line.strip():
                 continue
             record = json.loads(line)
-            # remove uid, created by zeek and different each time
+
+            # Remove uid, created by zeek and different each time
             record.pop('uid', None)
-            # remove ts, as it differs per switch
+
+            # Remove ts, as it differs per switch
             record.pop('ts', None)
             set_all.append(record)
          
@@ -21,14 +26,13 @@ def main():
         for line in f_sw:
             if not line.strip():
                 continue
-
             record = json.loads(line)
 
-            # remove uid, created by zeek and different each time
+            # Remove uid, created by zeek and different each time
             record.pop('uid', None)
-            # remove ts, as it differs per switch
+
+            # Remove ts, as it differs per switch
             record.pop('ts', None)
-            
             for path_sw3 in record['path']:
                 for path_all in set_all:
                     if path_sw3 not in path_all['path']:

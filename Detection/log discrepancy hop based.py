@@ -1,21 +1,24 @@
 import json
+from pathlib import Path
 
-file_path_all_hops = "XXXX\Attacks\Logs/gap attack output/int_hops.log"
-file_path_sw3_hops = "XXXX\Benign data/1flow_sw3/int_hops.log"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
+file_path_all_hops = PROJECT_ROOT/"Attacks/Logs/gap attack output/int_hops.log"
+file_path_sw3_hops = PROJECT_ROOT/"Benign data/1flow_sw3/int_hops.log"
 
 def main():
     discrepancy_found = False
-    # remove uuid and make set for lookup
     set_all = []
     with open(file_path_all_hops, "r") as f_all:
         for line in f_all:
             if not line.strip():
                 continue
             record = json.loads(line)
-            # remove uid, created by zeek and different each time
+
+            # Remove uid, created by zeek and different each time
             record.pop('uid', None)
-            # remove ts, as it differs per switch
+
+            # Remove ts, as it differs per switch
             record.pop('ts', None)
             set_all.append(record)
          
@@ -23,18 +26,17 @@ def main():
         for line in f_sw1:
             if not line.strip():
                 continue
-
             record = json.loads(line)
 
-            # remove uid, created by zeek and different each time
+            # Remove uid, created by zeek and different each time
             record.pop('uid', None)
-            # remove ts, as it differs per switch
+
+            # Remove ts, as it differs per switch
             record.pop('ts', None)
 
-            # ignore reset signal entries
+            # Ignore reset signal entries
             if record['from'] == '000000000000':
                 continue
-            
             if record not in set_all:
                 discrepancy_found = True
                 print("data not present in second log: ", record)

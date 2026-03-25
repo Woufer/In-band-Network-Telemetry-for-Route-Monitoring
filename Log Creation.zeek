@@ -1,8 +1,9 @@
 @load base/frameworks/logging
 redef LogAscii::use_json = T;
 
-
+# table containing connections based on conn_id as index
 global conn_table: table[conn_id] of connection;
+
 # flow uid
 global Connection_ids: set[conn_id];
 
@@ -22,6 +23,7 @@ global unique_MACs: table[conn_id] of set[string];
 # table containing connection index of tables containing vectors of mac addresses 
 global MAC_to_MAC: table[conn_id] of table[string] of set[string];
 
+# unique uids
 global uids: set[string];
 
 # Form our log
@@ -171,19 +173,7 @@ event zeek_done()
 {
     # For every different conenction
     for (conn in Connection_ids) {
-        # Header for the current connection
-        #Log::write(LOG, [$comments=fmt("|-------------- %s --------------|", conn)]);
-        
-        # Ips[conn] = [INIT, null, log_comment, previous_MAC, current_MAC, next_MAC... INIT, null, log_comment, previous_MAC]
-        # If Ips[conn][i] is not null
-        # 0 % 4 log the comment
-        # 1 % 4 if param == start_MAC (00000000) then create:
-        #          Dictionary[n-1] = [00000000, current_MAC[0]... current_MAC[i], last]
-        #          Dictionary[n] = [00000000]
-        # 2 % 4    Dictionary[1...n] = [00000000, current_MAC[0] ... current_MAC[i]]
-        # 3 % 4    last = last_MAC
 
-        # If Ips[conn][i] is null set mod = 0 for the above functionality
         local ind = 0;
         local from: string;
         local current: string;
@@ -287,10 +277,11 @@ event zeek_done()
         
         local mac_in_path: string; 
         local next_mac: string;
+        local path_counter: count;
+
         # make a vector for the path to keep track of order, a set for uniqueness
         local visited: vector of string;
         local visited_set: set[string];
-        local path_counter: count;
 
         switch |root_MAC| {
 
@@ -403,8 +394,7 @@ event zeek_done()
                     Log::write(LOG_Paths, rec5);
                     break;
                 }
-                break;
-                            
+                break;  
         }
     }
 }

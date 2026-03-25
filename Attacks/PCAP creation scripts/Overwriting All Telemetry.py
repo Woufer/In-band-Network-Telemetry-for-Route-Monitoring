@@ -1,26 +1,29 @@
 import scapy.all as scapy
 import os
+from pathlib import Path
 
-# Load the pcap and convert to mutable list
-packets = list(scapy.rdpcap("XXXX/1flow_all.pcap"))
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
-# Parse all packets and overwrite all telemetry data with the payload
+# Load the benign pcap and convert to mutable list
+packets = list(scapy.rdpcap(str(PROJECT_ROOT/"Benign data/1flow_all.pcap")))
+
+# Parse all packets and overwrite all telemetry data with the random payload of kind '120'
 for i, pkt in enumerate(packets):
     if scapy.TCP in pkt and pkt[scapy.TCP].options:
         try:
             new_options = []
 
             for opt in pkt[scapy.TCP].options:
-
-                if isinstance(opt, tuple) and opt[0] == 114:
-                    
-                    # Replace Unknown Option (Kind=114) with new payload that has a different kind
+                
+                # If the options is telemetry data, overwrite
+                if isinstance(opt, tuple) and opt[0] == 114:  
+                    # Replace telemetry data (option kind=114) with new payload
                     payload = os.urandom(22)
                     new_options.append((120, (payload)))
                 else:
                     new_options.append(opt)
 
-            # store the original timestamp
+            # Store the original timestamp
             orig_time = pkt.time
 
             # Apply modified options
@@ -38,6 +41,6 @@ for i, pkt in enumerate(packets):
             print(f"Error modifying packet {i}: {e}")
             continue
 
-# Step 4: Save the modified PCAP
-scapy.wrpcap("XXXX/overwrite_all_attack.pcap", packets)
-print("✅ PCAP modified and saved as 'overwrite_all_attack_2.pcap'")
+# Save the modified PCAP
+scapy.wrpcap(str(PROJECT_ROOT/"Attacks/PCAP output/overwrite_all_attack.pcap"), packets)
+print("✅ PCAP modified and saved as 'overwrite_all_attack.pcap'")

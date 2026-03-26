@@ -3,7 +3,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-file_path_sw1 = PROJECT_ROOT/"Attacks/Logs/phantom node output/int_hops.log"
+file_path_sw1 = PROJECT_ROOT/"Attacks/Logs/phantom node creation output/int_hops.log"
 
 def main():
     discrepancy_found = False

@@ -3,7 +3,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-file_path_all_paths = PROJECT_ROOT/"Attacks/Logs/gap attack output/int_paths.log"
+file_path_all_paths = PROJECT_ROOT/"Attacks/Logs/gap creation output/int_paths.log"
 file_path_sw3_paths = PROJECT_ROOT/"Benign data/1flow_sw3/int_paths.log"
 
 def main():

@@ -67,5 +67,5 @@ for i, pkt in enumerate(packets):
             continue
 
 # Save the modified PCAP
-scapy.wrpcap(str(PROJECT_ROOT/"Attacks/PCAP output/impersonation_attack.pcap"), packets)
-print("✅ PCAP modified and saved as 'impersonation_attack.pcap'")
+scapy.wrpcap(str(PROJECT_ROOT/"Attacks/PCAP output/node_impersonation.pcap"), packets)
+print("✅ PCAP modified and saved as 'node_impersonation.pcap'")

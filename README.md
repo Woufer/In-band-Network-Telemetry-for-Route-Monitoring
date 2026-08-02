@@ -56,5 +56,5 @@ The following sections are based on the directories and files in the root folder
 
 ## Limitations
     The evaluation of the Log discrepancy detection method is executed using the log files based on benign data "1flow_sw3.pcap". This is the case for two reasons: 
-        1. because it is hard to simulate the attack realisitcally at multiple switches
+        1. because it is hard to simulate the attack realistically at multiple switches
         2. because the output of the log script is the same asides from timestamps regardsless. The log file is based on the hops that are measured at switch 3, which are not changed by any of the attacks evaluated.
